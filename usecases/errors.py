@@ -1,5 +1,9 @@
 """Domain-level errors, independent of any transport (no HTTP status codes here)."""
 
 
-class RestaurantNotFound(Exception):
+class DeviceNotFound(Exception):
     pass
+
+class RoomNotFound(Exception):
+    pass
+

@@ -8,9 +8,9 @@ reach it.
 apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:
-  name: {{ include "restaurants.fullname" . }}-db
+  name: {{ include "devices.fullname" . }}-db
   labels:
-    {{- include "restaurants.labels" . | nindent 4 }}
+    {{- include "devices.labels" . | nindent 4 }}
 spec:
   accessModes:
     - ReadWriteOnce
@@ -21,9 +21,9 @@ spec:
 apiVersion: v1
 kind: ConfigMap
 metadata:
-  name: {{ include "restaurants.fullname" . }}-db-init
+  name: {{ include "devices.fullname" . }}-db-init
   labels:
-    {{- include "restaurants.labels" . | nindent 4 }}
+    {{- include "devices.labels" . | nindent 4 }}
 data:
   init.sql: |
     {{- .Files.Get "files/init.sql" | nindent 4 }}
@@ -31,24 +31,24 @@ data:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: {{ include "restaurants.fullname" . }}-db
+  name: {{ include "devices.fullname" . }}-db
   labels:
-    {{- include "restaurants.labels" . | nindent 4 }}
-    app.kubernetes.io/name: {{ include "restaurants.name" . }}
-    app.kubernetes.io/component: restaurants-db
+    {{- include "devices.labels" . | nindent 4 }}
+    app.kubernetes.io/name: {{ include "devices.name" . }}
+    app.kubernetes.io/component: devices-db
 spec:
   replicas: 1
   selector:
     matchLabels:
-      app.kubernetes.io/name: {{ include "restaurants.name" . }}
+      app.kubernetes.io/name: {{ include "devices.name" . }}
       app.kubernetes.io/instance: {{ .Release.Name }}
-      app.kubernetes.io/component: restaurants-db
+      app.kubernetes.io/component: devices-db
   template:
     metadata:
       labels:
-        app.kubernetes.io/name: {{ include "restaurants.name" . }}
+        app.kubernetes.io/name: {{ include "devices.name" . }}
         app.kubernetes.io/instance: {{ .Release.Name }}
-        app.kubernetes.io/component: restaurants-db
+        app.kubernetes.io/component: devices-db
     spec:
       containers:
         - name: postgres
@@ -82,24 +82,24 @@ spec:
       volumes:
         - name: data
           persistentVolumeClaim:
-            claimName: {{ include "restaurants.fullname" . }}-db
+            claimName: {{ include "devices.fullname" . }}-db
         - name: init
           configMap:
-            name: {{ include "restaurants.fullname" . }}-db-init
+            name: {{ include "devices.fullname" . }}-db-init
 ---
 apiVersion: v1
 kind: Service
 metadata:
-  name: {{ include "restaurants.fullname" . }}-db
+  name: {{ include "devices.fullname" . }}-db
   labels:
-    {{- include "restaurants.labels" . | nindent 4 }}
-    app.kubernetes.io/name: {{ include "restaurants.name" . }}
-    app.kubernetes.io/component: restaurants-db
+    {{- include "devices.labels" . | nindent 4 }}
+    app.kubernetes.io/name: {{ include "devices.name" . }}
+    app.kubernetes.io/component: devices-db
 spec:
   selector:
-    app.kubernetes.io/name: {{ include "restaurants.name" . }}
+    app.kubernetes.io/name: {{ include "devices.name" . }}
     app.kubernetes.io/instance: {{ .Release.Name }}
-    app.kubernetes.io/component: restaurants-db
+    app.kubernetes.io/component: devices-db
   ports:
     - port: 5432
       targetPort: 5432

@@ -5,14 +5,24 @@ use cases never know which one they got.
 """
 from abc import ABC, abstractmethod
 
-from .entities import Restaurant
+from .entities import Device
 
 
-class RestaurantRepository(ABC):
+# class RestaurantRepository(ABC):
+#     @abstractmethod
+#     def list(self) -> list[Restaurant]:
+#         ...
+
+#     @abstractmethod
+#     def get(self, restaurant_id: int) -> Restaurant | None:
+#         ...
+
+class DeviceRepository(ABC):
     @abstractmethod
-    def list(self) -> list[Restaurant]:
+    def list(self) -> list[Device]:
         ...
 
     @abstractmethod
-    def get(self, restaurant_id: int) -> Restaurant | None:
+    def get(self, device_id: int) -> Device | None:
         ...
+

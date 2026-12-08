@@ -6,8 +6,8 @@ fullnameOverride: ""        # empty -> the chart name "restaurants" (a stable,
                             # release-independent Service name peers can address).
 
 image:
-  username: davidn14
-  repository: delivery-app-restaurants
+  username: gasper234
+  repository: home-energy-devices
   tag: v1
   pullPolicy: IfNotPresent
 
@@ -28,7 +28,7 @@ postgresql:
   auth:
     user: app
     password: app
-    db: restaurants
+    db: devices
 
 # How this service's DATABASE_URL Secret is produced.
 database:
@@ -37,6 +37,6 @@ database:
   port: 5432
   user: app
   password: app
-  name: restaurants         # database name inside the Postgres instance.
+  name: devices         # database name inside the Postgres instance.
   sslmode: disable
   existingSecret: ""        # prod: name of a pre-created Secret holding DATABASE_URL.

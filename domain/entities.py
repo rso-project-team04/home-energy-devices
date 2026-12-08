@@ -6,15 +6,29 @@ HTTP or PostgreSQL.
 from dataclasses import dataclass
 
 
-@dataclass(frozen=True)
-class MenuItem:
-    id: int
-    name: str
-    price: float
+# @dataclass(frozen=True)
+# class MenuItem:
+#     id: int
+#     name: str
+#     price: float
 
 
+# @dataclass(frozen=True)
+# class Restaurant:
+#     id: int
+#     name: str
+#     menu: list[MenuItem]
+
 @dataclass(frozen=True)
-class Restaurant:
+class Room:
     id: int
     name: str
-    menu: list[MenuItem]
+
+@dataclass(frozen=True)
+class Device:
+    id: int
+    name: str
+    room: int
+    power_rating: float # in watts
+    is_on: bool
+

@@ -1,22 +1,22 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: {{ include "restaurants.fullname" . }}
+  name: {{ include "devices.fullname" . }}
   labels:
-    {{- include "restaurants.labels" . | nindent 4 }}
-    {{- include "restaurants.selectorLabels" . | nindent 4 }}
+    {{- include "devices.labels" . | nindent 4 }}
+    {{- include "devices.selectorLabels" . | nindent 4 }}
 spec:
   replicas: {{ .Values.replicas | default 1 }}
   selector:
     matchLabels:
-      {{- include "restaurants.selectorLabels" . | nindent 6 }}
+      {{- include "devices.selectorLabels" . | nindent 6 }}
   template:
     metadata:
       labels:
-        {{- include "restaurants.selectorLabels" . | nindent 8 }}
+        {{- include "devices.selectorLabels" . | nindent 8 }}
     spec:
       containers:
-        - name: restaurants
+        - name: devices
           image: "{{ .Values.image.username }}/{{ .Values.image.repository }}:{{ .Values.image.tag }}"
           imagePullPolicy: {{ .Values.image.pullPolicy }}
           ports:
@@ -25,7 +25,7 @@ spec:
             - name: DATABASE_URL
               valueFrom:
                 secretKeyRef:
-                  name: {{ include "restaurants.dbSecret" . }}
+                  name: {{ include "devices.dbSecret" . }}
                   key: DATABASE_URL
           readinessProbe:
             httpGet:

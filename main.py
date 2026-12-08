@@ -13,27 +13,30 @@ import os
 from fastapi import FastAPI
 
 from adapters.repositories import (
-    InMemoryRestaurantRepository,
-    PostgresRestaurantRepository,
+    InMemoryDeviceRepository,
+    PostgresDeviceRepository,
 )
-from domain.ports import RestaurantRepository
-from usecases.get_restaurant import GetRestaurant
-from usecases.list_restaurants import ListRestaurants
+from domain.ports import DeviceRepository
+from usecases.get_device import GetDevice
+from usecases.list_devices import ListDevices
 from web.api import create_router
 
 
-def build_repository() -> RestaurantRepository:
+
+def build_repository() -> DeviceRepository:
     dsn = os.getenv("DATABASE_URL")
+    print(dsn)
     if dsn:
-        return PostgresRestaurantRepository(dsn)
-    return InMemoryRestaurantRepository()
+        return PostgresDeviceRepository(dsn)
+    return InMemoryDeviceRepository()
+
 
 
 def create_app() -> FastAPI:
     repository = build_repository()
-    app = FastAPI(title="Restaurants service")
+    app = FastAPI(title="Devices service")
     app.include_router(
-        create_router(ListRestaurants(repository), GetRestaurant(repository))
+        create_router(ListDevices(repository), GetDevice(repository))
     )
     return app
 

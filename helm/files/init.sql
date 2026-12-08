@@ -6,25 +6,53 @@
 -- against this service's database:
 --     psql "<restaurants connection string>" -f init.sql
 
-CREATE TABLE restaurants (
+CREATE TABLE rooms (
     id   SERIAL PRIMARY KEY,
-    name TEXT NOT NULL
+    name TEXT NOT NULL,
 );
-CREATE TABLE menu_items (
-    restaurant_id INTEGER NOT NULL REFERENCES restaurants(id),
-    id            INTEGER NOT NULL,
-    name          TEXT    NOT NULL,
-    price         NUMERIC(6, 2) NOT NULL,
-    PRIMARY KEY (restaurant_id, id)
+
+CREATE TABLE devices (
+    id   SERIAL PRIMARY KEY,
+    name TEXT NOT NULL,
+    room INTEGER NULL,
+    power_rating NUMERIC(10,2) NOT NULL
+    is_on BOOLEAN NOT NULL
 );
-INSERT INTO restaurants (id, name) VALUES
-    (1, 'Pizza Corner'),
-    (2, 'Burger Shed'),
-    (3, 'Noodle Bar');
-INSERT INTO menu_items (restaurant_id, id, name, price) VALUES
-    (1, 1, 'Margherita', 8.5),
-    (1, 2, 'Prosciutto e funghi', 10.0),
-    (2, 1, 'Cheeseburger', 9.0),
-    (2, 2, 'Veggie burger', 8.5),
-    (3, 1, 'Pad thai', 11.0),
-    (3, 2, 'Ramen', 12.5);
+
+INSERT INTO rooms (id, name) VALUES
+    (1, 'Living Room'),
+    (2, 'Kitchen'),
+    (3, 'Bedroom 1');
+INSERT INTO devices (id, name, room, power_rating, is_on) VALUES
+    (1,'Living Room Light 1',1,5.0,False),
+    (2,'Heater',1,2000.0,False),
+    (3, 'AC',1,1500.0,False),
+    (4,'Kitchen Light 1',2,5.0,False),
+    (5,'Kitchen Light 1',2,5.0,False),
+    (6,'Heater',2,2000.0,False),
+    (7,'Refrigerator',2,1000.0,True),
+    (8,'Bedroom Light 1',3,5.0,False);
+    
+-- CREATE TABLE restaurants (
+--     id   SERIAL PRIMARY KEY,
+--     name TEXT NOT NULL
+-- );
+-- CREATE TABLE menu_items (
+--     restaurant_id INTEGER NOT NULL REFERENCES restaurants(id),
+--     id            INTEGER NOT NULL,
+--     name          TEXT    NOT NULL,
+--     price         NUMERIC(6, 2) NOT NULL,
+--     PRIMARY KEY (restaurant_id, id)
+-- );
+-- INSERT INTO restaurants (id, name) VALUES
+--     (1, 'Pizza Corner'),
+--     (2, 'Burger Shed'),
+--     (3, 'Noodle Bar');
+-- INSERT INTO menu_items (restaurant_id, id, name, price) VALUES
+--     (1, 1, 'Margherita', 8.5),
+--     (1, 2, 'Prosciutto e funghi', 10.0),
+--     (2, 1, 'Cheeseburger', 9.0),
+--     (2, 2, 'Veggie burger', 8.5),
+--     (3, 1, 'Pad thai', 11.0),
+--     (3, 2, 'Ramen', 12.5);
+

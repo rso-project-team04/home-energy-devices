@@ -8,27 +8,27 @@ from dataclasses import asdict
 
 from fastapi import APIRouter, HTTPException
 
-from usecases.errors import RestaurantNotFound
-from usecases.get_restaurant import GetRestaurant
-from usecases.list_restaurants import ListRestaurants
+from usecases.errors import DeviceNotFound
+from usecases.get_device import GetDevice
+from usecases.list_devices import ListDevices
 
 
-def create_router(list_restaurants: ListRestaurants, get_restaurant: GetRestaurant) -> APIRouter:
+def create_router(list_devices: ListDevices, get_device: GetDevice) -> APIRouter:
     router = APIRouter()
 
     @router.get("/health")
     def health():
         return {"status": "ok"}
 
-    @router.get("/restaurants")
+    @router.get("/devices")
     def list_all():
-        return [asdict(r) for r in list_restaurants()]
+        return [asdict(r) for r in list_devices()]
 
-    @router.get("/restaurants/{restaurant_id}")
-    def get_one(restaurant_id: int):
+    @router.get("/devices/{device_id}")
+    def get_one(device_id: int):
         try:
-            return asdict(get_restaurant(restaurant_id))
-        except RestaurantNotFound:
-            raise HTTPException(status_code=404, detail="Restaurant not found")
+            return asdict(get_device(device_id))
+        except DeviceNotFound:
+            raise HTTPException(status_code=404, detail=f"Device '{device_id}' not found")
 
     return router

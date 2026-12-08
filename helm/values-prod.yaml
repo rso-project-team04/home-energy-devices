@@ -11,7 +11,7 @@ postgresql:
 
 database:
   manageSecret: false
-  existingSecret: db-restaurants
+  existingSecret: db-devices
 
 resources:
   requests:
