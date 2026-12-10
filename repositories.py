@@ -27,7 +27,8 @@ _SEED = {
     "rooms":[
         Room(id=1, name="Living Room"),
         Room(id=2, name="Kitchen"),
-        Room(id=3, name="Bedroom 1")
+        Room(id=3, name="Bedroom 1"),
+        Room(id=4, name="Bathroom")
     ]
 }
 

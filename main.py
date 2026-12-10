@@ -25,7 +25,6 @@ from web.api import create_router
 
 def build_repository() -> DeviceRepository:
     dsn = os.getenv("DATABASE_URL")
-    print(dsn)
     if dsn:
         return PostgresDeviceRepository(dsn)
     return InMemoryDeviceRepository()
