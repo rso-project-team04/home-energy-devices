@@ -8,31 +8,33 @@
 
 CREATE TABLE rooms (
     id   SERIAL PRIMARY KEY,
-    name TEXT NOT NULL,
+    name TEXT NOT NULL
 );
 
 CREATE TABLE devices (
     id   SERIAL PRIMARY KEY,
     name TEXT NOT NULL,
     room INTEGER NULL,
-    power_rating NUMERIC(10,2) NOT NULL
-    is_on BOOLEAN NOT NULL
+    power_rating NUMERIC(10,2) NOT NULL,
+    power_draw NUMERIC(10,2) NOT NULL,
+    is_on BOOLEAN NOT NULL,
+    online BOOLEAN NOT NULL
 );
 
 INSERT INTO rooms (id, name) VALUES
-    (1, 'Living Room'),
-    (2, 'Kitchen'),
-    (3, 'Bedroom 1');
-INSERT INTO devices (id, name, room, power_rating, is_on) VALUES
-    (1,'Living Room Light 1',1,5.0,False),
-    (2,'Heater',1,2000.0,False),
-    (3, 'AC',1,1500.0,False),
-    (4,'Kitchen Light 1',2,5.0,False),
-    (5,'Kitchen Light 1',2,5.0,False),
-    (6,'Heater',2,2000.0,False),
-    (7,'Refrigerator',2,1000.0,True),
-    (8,'Bedroom Light 1',3,5.0,False);
-    
+    (9, 'Living Room'),
+    (10, 'Kitchen'),
+    (11, 'Bedroom 1');
+INSERT INTO devices (id, name, room, power_rating, power_draw, is_on, online) VALUES
+    (1,'Living Room Light 1',1,5.0,0.0,False,True),
+    (2,'Heater',1,2000.0,0.0,False,True),
+    (3,'AC',1,1500.0,0.0,False,True),
+    (4,'Kitchen Light 1',2,5.0,0.0,False,True),
+    (5,'Kitchen Light 1',2,5.0,0.0,False,True),
+    (6,'Heater',2,2000.0,0.0,False,True),
+    (7,'Refrigerator',2,1000.0,1000.0,True,True),
+    (8,'Bedroom Light 1',3,5.0,0.0,False,True);
+
 -- CREATE TABLE restaurants (
 --     id   SERIAL PRIMARY KEY,
 --     name TEXT NOT NULL

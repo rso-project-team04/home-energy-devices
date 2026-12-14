@@ -4,6 +4,9 @@
 class DeviceNotFound(Exception):
     pass
 
+class DeviceOffline(Exception):
+    pass
+
 class RoomNotFound(Exception):
     pass
 

@@ -29,6 +29,8 @@ class Device:
     id: int
     name: str
     room: int
-    power_rating: float # in watts
+    power_rating: float # watts
+    power_draw: float # watt
     is_on: bool
+    online: bool
 

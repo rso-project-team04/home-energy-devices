@@ -25,4 +25,8 @@ class DeviceRepository(ABC):
     @abstractmethod
     def get(self, device_id: int) -> Device | None:
         ...
+    
+    @abstractmethod
+    def toggle_on_off(self, device_id: int) -> Device | None:
+        ...
 

@@ -13,16 +13,16 @@ from domain.ports import DeviceRepository
 # The same seed data the original single-file service kept in memory.
 _SEED = {
     "devices":[
-        Device(1,"Living Room Light 1",1,5.0,False),
-        Device(2,"Heater",1,2000.0,False),
-        Device(3, "AC",1,1500.0,False),
+        Device(id=1,name="Living Room Light 1",room=1,power_rating=5.0, power_draw=0.0,is_on=False, online=True),
+        Device(id=2,name="Heater",room=1,power_rating=2000.0, power_draw=0.0,is_on=False, online=True),
+        Device(id=3,name= "AC",room=1,power_rating=1500.0, power_draw=0.0,is_on=False, online=True),
 
-        Device(4,"Kitchen Light 1",2,5.0,False),
-        Device(5,"Kitchen Light 1",2,5.0,False),
-        Device(6,"Heater",2,2000.0,False),
-        Device(7,"Refrigerator",2,1000.0,True),
+        Device(id=4,name="Kitchen Light 1",room=2,power_rating=5.0, power_draw=0.0,is_on=False, online=True),
+        Device(id=5,name="Kitchen Light 2",room=2,power_rating=5.0, power_draw=0.0,is_on=False, online=False),
+        Device(id=6,name="Heater",room=2,power_rating=2000.0, power_draw=0.0,is_on=False, online=True),
+        Device(id=7,name="Refrigerator",room=2,power_rating=1000.0, power_draw=1000.0,is_on=True, online=True),
         
-        Device(8,"Bedroom Light 1",3,5.0,False),
+        Device(id=8,name="Bedroom Light 1",room=3,power_rating=5.0, power_draw=0.0,is_on=False, online=True),
     ],
     "rooms":[
         Room(id=1, name="Living Room"),
@@ -30,49 +30,6 @@ _SEED = {
         Room(id=3, name="Bedroom 1")
     ]
 }
-# _SEED = [
-#     Room(
-#         id=1,
-#         name="Living Room",
-#         devices=[
-#             Device(1,"Living Room Light 1",5.0,False),
-#             Device(2,"Heater",2000.0,False),
-#             Device(3, "AC",1500.0,False)
-#         ]
-#     ),
-#     Room(
-#         id=2,
-#         name="Kitchen",
-#         devices=[
-#             Device(4,"Kitchen Light 1",5.0,False),
-#             Device(5,"Kitchen Light 1",5.0,False),
-#             Device(6,"Heater",2000.0,False),
-#             Device(7,"Refrigerator",1000.0,True),
-#         ]
-#     ),
-#     Room(
-#         id=3,
-#         name="Bedroom 1",
-#         devices=[
-#             Device(8,"Bedroom Light 1",5.0,False),
-#         ]
-#     ),
-# ]
-# # The same seed data the original single-file service kept in memory.
-# _SEED = [
-#     Restaurant(1, "Pizza Corner", [
-#         MenuItem(1, "Margherita", 8.5),
-#         MenuItem(2, "Prosciutto e funghi", 10.0),
-#     ]),
-#     Restaurant(2, "Burger Shed", [
-#         MenuItem(1, "Cheeseburger", 9.0),
-#         MenuItem(2, "Veggie burger", 8.5),
-#     ]),
-#     Restaurant(3, "Noodle Bar", [
-#         MenuItem(1, "Pad thai", 11.0),
-#         MenuItem(2, "Ramen", 12.5),
-#     ]),
-# ]
 
 class InMemoryDeviceRepository(DeviceRepository):
     def __init__(self, seed: list[Device] | None = None):
@@ -84,9 +41,34 @@ class InMemoryDeviceRepository(DeviceRepository):
 
     def get(self, device_id: int) -> Device | None:
         return self._devices.get(device_id)
-        
 
-# TODO
+    def toggle_on_off(self, device_id: int) -> Device | None:
+        device = self._devices.get(device_id)
+        if device is None or not device.online:
+            return None
+        if device.is_on:
+            device = Device(
+                id=device.id,
+                name=device.name,
+                room=device.room,
+                power_rating=device.power_rating,
+                power_draw=0.0,
+                is_on=False,
+                online=device.online,
+            )
+        else:
+            device = Device(
+                id=device.id,
+                name=device.name,
+                room=device.room,
+                power_rating=device.power_rating,
+                power_draw=device.power_rating,
+                is_on=True,
+                online=device.online,
+            )
+        self._devices[device_id] = device
+        return device
+        
 class PostgresDeviceRepository(DeviceRepository):
     def __init__(self, dsn: str):
         import psycopg
@@ -94,30 +76,54 @@ class PostgresDeviceRepository(DeviceRepository):
         self._psycopg = psycopg
         self._dsn = dsn
 
-    def _menu(self, cur, device_id: int) -> list[MenuItem]:
-        return []
-        # cur.execute(
-        #     "SELECT id, name, price FROM menu_items "
-        #     "WHERE device_id = %s ORDER BY id",
-        #     (device_id,),
-        # )
-        # return [MenuItem(i, n, float(p)) for i, n, p in cur.fetchall()]
-
     def list(self) -> list[Device]:
-        return []
-        # with self._psycopg.connect(self._dsn) as conn, conn.cursor() as cur:
-        #     cur.execute("SELECT id, name FROM restaurants ORDER BY id")
-        #     rows = cur.fetchall()
-        #     return [Device(rid, name, self._menu(cur, rid)) for rid, name in rows]
+        with self._psycopg.connect(self._dsn) as conn, conn.cursor() as cur:
+            cur.execute("SELECT id, name, room, power_rating, is_on, online, power_draw FROM devices ORDER BY id")
+            rows = cur.fetchall()
+            return [Device(rid, name, roomid,power, power_draw,is_on, online) for rid, name, roomid, power, is_on, online, power_draw in rows]
 
     def get(self, device_id: int) -> Device | None:
-        return None
-        # with self._psycopg.connect(self._dsn) as conn, conn.cursor() as cur:
-        #     cur.execute(
-        #         "SELECT id, name FROM restaurants WHERE id = %s", (device_id,)
-        #     )
-        #     row = cur.fetchone()
-        #     if row is None:
-        #         return None
-        #     rid, name = row
-        #     return Device(rid, name, self._menu(cur, rid))
+        with self._psycopg.connect(self._dsn) as conn, conn.cursor() as cur:
+            cur.execute(
+                "SELECT id, name, room, power_rating, is_on, online, power_draw FROM devices WHERE id = %s", (device_id,)
+            )
+            row = cur.fetchone()
+            if row is None:
+                return None
+            rid, name, roomid, power, is_on, online, power_draw = row
+            return Device(rid, name, roomid,power, power_draw,is_on, online)
+
+    def toggle_on_off(self, device_id: int) -> Device | None:
+        with self._psycopg.connect(self._dsn) as conn, conn.cursor() as cur:
+            cur.execute(
+                "SELECT id, name, room, power_rating, is_on, online, power_draw FROM devices WHERE id = %s", (device_id,)
+            )
+            row = cur.fetchone()
+            if row is None:
+                return None
+            rid, name, roomid, power_rating, is_on, online, power_draw = row
+            if not online:
+                return None
+            new_is_on, new_power_draw = False,0.0
+            update_sql = "UPDATE devices SET is_on=%s, power_draw=%s WHERE id = %s"
+            if is_on:
+                cur.execute(
+                    update_sql, (False,0.0,device_id)
+                )
+            else:
+                new_is_on = True
+                new_power_draw = power_rating
+                cur.execute(
+                    update_sql, (True,power_rating,device_id)
+                )
+            return Device(
+                id=rid,
+                name=name,
+                room=roomid,
+                power_rating=power_rating,
+                power_draw=new_power_draw,
+                is_on=new_is_on,
+                online=online
+            )
+       
+

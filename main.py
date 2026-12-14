@@ -19,6 +19,7 @@ from adapters.repositories import (
 from domain.ports import DeviceRepository
 from usecases.get_device import GetDevice
 from usecases.list_devices import ListDevices
+from usecases.toggle_device import ToggleDevice
 from web.api import create_router
 
 
@@ -35,7 +36,7 @@ def create_app() -> FastAPI:
     repository = build_repository()
     app = FastAPI(title="Devices service")
     app.include_router(
-        create_router(ListDevices(repository), GetDevice(repository))
+        create_router(ListDevices(repository),GetDevice(repository),ToggleDevice(repository))
     )
     return app
 

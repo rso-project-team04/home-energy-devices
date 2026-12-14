@@ -8,12 +8,13 @@ from dataclasses import asdict
 
 from fastapi import APIRouter, HTTPException
 
-from usecases.errors import DeviceNotFound
+from usecases.errors import DeviceNotFound, DeviceOffline
 from usecases.get_device import GetDevice
 from usecases.list_devices import ListDevices
+from usecases.toggle_device import ToggleDevice
 
 
-def create_router(list_devices: ListDevices, get_device: GetDevice) -> APIRouter:
+def create_router(list_devices: ListDevices, get_device: GetDevice, toggle_device: ToggleDevice) -> APIRouter:
     router = APIRouter()
 
     @router.get("/health")
@@ -31,4 +32,13 @@ def create_router(list_devices: ListDevices, get_device: GetDevice) -> APIRouter
         except DeviceNotFound:
             raise HTTPException(status_code=404, detail=f"Device '{device_id}' not found")
 
+    @router.put("/devices/{device_id}/toggle")
+    def toggle_on_off(device_id: int):
+        try:
+            return asdict(toggle_device(device_id))
+        except DeviceNotFound:
+            raise HTTPException(status_code=404, detail=f"Device '{device_id}' not found")
+        except DeviceOffline:
+            raise HTTPException(status_code=400, detail=f"Device '{device_id}' is offline")
+    
     return router
