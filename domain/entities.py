@@ -3,7 +3,13 @@
 This is the innermost layer of the onion. Nothing here knows about FastAPI,
 HTTP or PostgreSQL.
 """
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
+
+# helper (super-)class: it allows copying with different names
+# (WARNING: this only creates a shallow copy)
+class CopyableDC:
+    def copy(self, **changes: Any) -> Self:
+        return replace(self, **changes)
 
 
 # @dataclass(frozen=True)
@@ -20,13 +26,14 @@ from dataclasses import dataclass
 #     menu: list[MenuItem]
 
 @dataclass(frozen=True)
-class Room:
+class Room(CopyableDC):
     id: int
     name: str
 
 @dataclass(frozen=True)
-class Device:
-    id: int
+class Device(CopyableDC):
+    id: int # persistence device id
+    external_id: int # actual device id
     name: str
     room: int
     power_rating: float # watts

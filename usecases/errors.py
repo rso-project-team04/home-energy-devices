@@ -10,3 +10,7 @@ class DeviceOffline(Exception):
 class RoomNotFound(Exception):
     pass
 
+# general device exception
+class DeviceException(Exception):
+    pass
+

@@ -7,16 +7,7 @@ from abc import ABC, abstractmethod
 
 from .entities import Device
 
-
-# class RestaurantRepository(ABC):
-#     @abstractmethod
-#     def list(self) -> list[Restaurant]:
-#         ...
-
-#     @abstractmethod
-#     def get(self, restaurant_id: int) -> Restaurant | None:
-#         ...
-
+# could be async ...
 class DeviceRepository(ABC):
     @abstractmethod
     def list(self) -> list[Device]:
@@ -25,8 +16,23 @@ class DeviceRepository(ABC):
     @abstractmethod
     def get(self, device_id: int) -> Device | None:
         ...
-    
+
     @abstractmethod
-    def toggle_on_off(self, device_id: int) -> Device | None:
+    def save(self, device: Device) -> None:
+        pass
+
+    
+
+class DeviceClient(ABC):
+    @abstractmethod
+    async def get_state(self, device: Device) -> dict:
+        ...
+
+    @abstractmethod
+    async def turn_on(self, device: Device) -> None:
+        ...
+
+    @abstractmethod
+    async def turn_off(self, device: Device) -> None:
         ...
 

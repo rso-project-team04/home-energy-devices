@@ -8,13 +8,13 @@ from dataclasses import asdict
 
 from fastapi import APIRouter, HTTPException
 
-from usecases.errors import DeviceNotFound, DeviceOffline
+from usecases.errors import DeviceNotFound, DeviceOffline, DeviceException
 from usecases.get_device import GetDevice
 from usecases.list_devices import ListDevices
 from usecases.toggle_device import ToggleDevice
 
 
-def create_router(list_devices: ListDevices, get_device: GetDevice, toggle_device: ToggleDevice) -> APIRouter:
+def create_router(list_devices: ListDevices, get_device: GetDevice, toggle_device: ToggleDevice, set_online: SetOnline) -> APIRouter:
     router = APIRouter()
 
     @router.get("/health")
@@ -33,12 +33,27 @@ def create_router(list_devices: ListDevices, get_device: GetDevice, toggle_devic
             raise HTTPException(status_code=404, detail=f"Device '{device_id}' not found")
 
     @router.put("/devices/{device_id}/toggle")
-    def toggle_on_off(device_id: int):
+    async def toggle_on_off(device_id: int):
         try:
-            return asdict(toggle_device(device_id))
+            return asdict(await toggle_device(device_id))
         except DeviceNotFound:
             raise HTTPException(status_code=404, detail=f"Device '{device_id}' not found")
         except DeviceOffline:
-            raise HTTPException(status_code=400, detail=f"Device '{device_id}' is offline")
+            raise HTTPException(status_code=503, detail=f"Device '{device_id}' is unavailable (offline)")
+        except DeviceException:
+            # set_online_status(device_id, False)
+            raise HTTPException(status_code=503, detail=f"Device '{device_id}' is unavailable (unknown error)")
+        
+            
+    
+    @router.put("/devices/{device_id}/online/{status}")
+    def set_online_status(device_id: int, status: bool):
+        # print(f"Setting online status of device {device_id} to {status}.")
+        try:
+            return asdict(set_online(device_id, status))
+        except DeviceNotFound:
+            raise HTTPException(status_code=404, detail=f"Device '{device_id}' not found")
+        except DeviceOffline:
+            raise HTTPException(status_code=503, detail=f"Device '{device_id}' is unavailable (offline)")
     
     return router
