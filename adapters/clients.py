@@ -40,11 +40,23 @@ class SimulatorDeviceClient(DeviceClient):
         await self.client.aclose()
 
 class TestDeviceClient(DeviceClient):
-    def __init__(self):
+    def __init__(self, base_url: str = ""):
         pass
     async def get_state(self, device: Device) -> dict:
-        return device.__dict__()
+        dev_dict = {
+            "id":device.id,
+            "external_id":device.external_id,
+            "name":device.name,
+            "room":device.room,
+            "power_rating":device.power_rating,
+            "power_draw":device.power_draw,
+            "is_on":device.is_on,
+            "online":device.online,
+        }
+        return dev_dict
     async def turn_on(self, device: Device) -> bool:
         return True
     async def turn_off(self, device: Device) -> bool:
         return True
+    async def close(self):
+        pass

@@ -10,6 +10,7 @@ cases do not change either way.
 """
 import os
 from contextlib import asynccontextmanager
+import asyncio
 
 from fastapi import FastAPI
 
@@ -25,6 +26,10 @@ from usecases.get_device import GetDevice
 from usecases.list_devices import ListDevices
 from usecases.toggle_device import ToggleDevice
 from usecases.set_online import SetOnline
+
+from infrastructure.nats_client import NatsClient
+from infrastructure.outbox_publisher import OutboxPublisher
+
 
 from web.api import create_router
 
@@ -45,30 +50,54 @@ def build_device_client() -> DeviceClient:
     return TestDeviceClient()
 
 def create_app() -> FastAPI:
-    # Initialize repository
     repository = build_repository()
-
-    # Initialize device client
     device_client = build_device_client()
 
-    # Manage HTTP client lifecycle
+    nats_client = None
+    publisher_task = None
+    outbox_publisher = None
+
     @asynccontextmanager
     async def lifespan(app: FastAPI):
-        yield
-        await device_client.close()
+        nonlocal nats_client, publisher_task
+
+        if isinstance(repository, PostgresDeviceRepository):
+            nats_client = NatsClient()
+            await nats_client.connect()
+
+            outbox_publisher = OutboxPublisher(
+                repository,
+                nats_client
+            )
+
+            publisher_task = asyncio.create_task(
+                outbox_publisher.start()
+            )
+
+        try:
+            yield
+        finally:
+            if outbox_publisher:
+                outbox_publisher.stop()
+
+            if publisher_task:
+                await publisher_task
+
+            if nats_client:
+                await nats_client.close()
+
+            await device_client.close()
 
     app = FastAPI(
         title="Devices service",
         lifespan=lifespan
     )
 
-    # Initialize use cases
     list_devices = ListDevices(repository)
     get_device = GetDevice(repository)
     toggle_device = ToggleDevice(repository, device_client)
     set_online = SetOnline(repository)
 
-    # Register API routes
     app.include_router(
         create_router(
             list_devices,
@@ -77,6 +106,7 @@ def create_app() -> FastAPI:
             set_online
         )
     )
+
     return app
 
 

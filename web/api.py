@@ -12,6 +12,7 @@ from usecases.errors import DeviceNotFound, DeviceOffline, DeviceException
 from usecases.get_device import GetDevice
 from usecases.list_devices import ListDevices
 from usecases.toggle_device import ToggleDevice
+from usecases.set_online import SetOnline
 
 
 def create_router(list_devices: ListDevices, get_device: GetDevice, toggle_device: ToggleDevice, set_online: SetOnline) -> APIRouter:

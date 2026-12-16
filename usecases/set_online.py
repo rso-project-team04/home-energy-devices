@@ -14,5 +14,6 @@ class SetOnline:
         device = self._repository.get(device_id)
         if device is None:
             raise DeviceNotFound(device_id)
-        self._repository.save(device.copy(online=status))
-        return device
+        new_device = device.copy(online=status)
+        self._repository.save(new_device)
+        return new_device

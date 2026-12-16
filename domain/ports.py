@@ -19,7 +19,19 @@ class DeviceRepository(ABC):
 
     @abstractmethod
     def save(self, device: Device) -> None:
-        pass
+        ...
+
+    @abstractmethod
+    def save_with_event(self, device: Device, event: dict) -> None:
+        ...
+
+    @abstractmethod
+    def get_unpublished_events(self) -> list[dict]:
+        ...
+    
+    @abstractmethod
+    def mark_event_published(self, event_id) -> None:
+        ...
 
     
 
