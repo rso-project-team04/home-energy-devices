@@ -3,3 +3,4 @@ other/
 
 .env
 
+.venv/

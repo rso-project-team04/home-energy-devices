@@ -33,6 +33,8 @@ from infrastructure.outbox_publisher import OutboxPublisher
 
 from web.api import create_router
 
+import logging
+logging.basicConfig(level=logging.INFO) #good for demo
 
 def build_repository() -> DeviceRepository:
     dsn = os.getenv("DATABASE_URL")
@@ -59,7 +61,7 @@ def create_app() -> FastAPI:
 
     @asynccontextmanager
     async def lifespan(app: FastAPI):
-        nonlocal nats_client, publisher_task
+        nonlocal nats_client, publisher_task, outbox_publisher
 
         if isinstance(repository, PostgresDeviceRepository):
             nats_client = NatsClient()

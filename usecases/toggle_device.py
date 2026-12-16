@@ -18,12 +18,14 @@ def create_device_state_event(device_id: int, state: bool) -> dict:
         "payload": {
             "specversion": "1.0",
             "id": event_id,
-            "source": "devices-service",
-            "type": "com.homeenergy.device.state.changed",
-            "subject": subject,
-            "time": datetime.now(timezone.utc).isoformat(),
+            "source": "/device-service",
+            "type": "si.rso.homeenergy.StanjeNapraveSpremenjeno.v1",
+            # CloudEvents subject is the device id (string), not the NATS subject
+            "subject": str(device_id),
+            "time": datetime.now(timezone.utc).isoformat().replace("+00:00", "Z"),
             "datacontenttype": "application/json",
             "data": {
+                "attribute": "on",
                 "value": state,
                 "unit": None,
                 "trigger": "user"
