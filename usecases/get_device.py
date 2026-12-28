@@ -1,4 +1,4 @@
-"""Use case: fetch one restaurant, or raise a domain error if it is missing."""
+"""Use case: fetch one device, or raise a domain error if it is missing."""
 from domain.entities import Device
 from domain.ports import DeviceRepository
 

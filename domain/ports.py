@@ -37,7 +37,7 @@ class DeviceRepository(ABC):
 
 class DeviceClient(ABC):
     @abstractmethod
-    async def get_state(self, device: Device) -> dict:
+    async def get_state(self, device: Device) -> Device:
         ...
 
     @abstractmethod
@@ -48,3 +48,10 @@ class DeviceClient(ABC):
     async def turn_off(self, device: Device) -> None:
         ...
 
+
+
+class MeasurementPublisher(ABC):
+
+    @abstractmethod
+    async def publish(self, event: dict) -> None:
+        ...

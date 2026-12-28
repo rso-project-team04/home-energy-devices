@@ -9,45 +9,75 @@ class OutboxPublisher:
     def __init__(self, repository, nats_client):
         self.repository = repository
         self.nats = nats_client
-        self.running = False
+        self.stop_event = asyncio.Event()
 
     async def start(self):
-        self.running = True
+        logger.info("Outbox publisher started")
 
-        while self.running:
-            try:
-                events = self.repository.get_unpublished_events()
+        try:
+            while not self.stop_event.is_set():
 
-                for event in events:
-                    if not self.running:
-                        break
+                try:
+                    # Ensure NATS is connected.
+                    if not self.nats.nc or not self.nats.nc.is_connected:
+                        logger.info("NATS unavailable. Attempting connection...")
+                        await self.nats.connect()
 
-                    try:
-                        await self.nats.publish(
-                            event["subject"],
-                            str(event["id"]),
-                            event["payload"]
-                        )
+                    events = self.repository.get_unpublished_events()
 
-                        self.repository.mark_event_published(
-                            event["id"]
-                        )
+                    for event in events:
+                        if self.stop_event.is_set():
+                            break
 
-                        logger.info(
-                            "Published event %s",
-                            event["id"]
-                        )
+                        try:
+                            await self.nats.publish(
+                                event["subject"],
+                                str(event["id"]),
+                                event["payload"]
+                            )
 
-                    except Exception:
-                        logger.exception(
-                            "Could not publish event %s",
-                            event["id"]
-                        )
+                            self.repository.mark_event_published(
+                                event["id"]
+                            )
 
-            except Exception:
-                logger.exception("Outbox polling failed")
+                            logger.info(
+                                "Published event %s",
+                                event["id"]
+                            )
 
-            await asyncio.sleep(2)
+                        except asyncio.CancelledError:
+                            raise
+
+                        except Exception:
+                            logger.exception(
+                                "Could not publish event %s",
+                                event["id"]
+                            )
+
+                            if not self.nats.nc or not self.nats.nc.is_connected:
+                                break
+
+                except asyncio.CancelledError:
+                    raise
+
+                except Exception:
+                    logger.exception("Outbox polling failed")
+
+                # Wait 5 seconds, but allow immediate shutdown.
+                try:
+                    await asyncio.wait_for(
+                        self.stop_event.wait(),
+                        timeout=5
+                    )
+                except asyncio.TimeoutError:
+                    pass
+
+        except asyncio.CancelledError:
+            logger.info("Outbox publisher task cancelled")
+            raise
+
+        finally:
+            logger.info("Outbox publisher stopped")
 
     def stop(self):
-        self.running = False
+        self.stop_event.set()

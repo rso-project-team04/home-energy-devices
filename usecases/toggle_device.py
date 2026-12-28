@@ -1,38 +1,11 @@
-"""Use case: toggle device on or off, or raise a domain error if it is missing."""
+"""Use case: toggle device on or off, or raise a domain error if it is missing.
+This use-case is not used anymore and will be deleted in the future"""
 from domain.entities import Device
 from domain.ports import DeviceRepository, DeviceClient
 
+from infrastructure.events import create_device_state_event
+
 from .errors import DeviceNotFound, DeviceOffline, DeviceException
-
-from datetime import datetime, timezone
-from uuid import uuid4
-
-
-def create_device_state_event(device_id: int, state: bool) -> dict:
-    event_id = str(uuid4())
-    subject = f"device.{device_id}.state.on"
-
-    return {
-        "id": event_id,
-        "subject": subject,
-        "payload": {
-            "specversion": "1.0",
-            "id": event_id,
-            "source": "/device-service",
-            "type": "si.rso.homeenergy.StanjeNapraveSpremenjeno.v1",
-            # CloudEvents subject is the device id (string), not the NATS subject
-            "subject": str(device_id),
-            "time": datetime.now(timezone.utc).isoformat().replace("+00:00", "Z"),
-            "datacontenttype": "application/json",
-            "data": {
-                "attribute": "on",
-                "value": state,
-                "unit": None,
-                "trigger": "user"
-            }
-        }
-    }
-
 
 class ToggleDevice:
     def __init__(
