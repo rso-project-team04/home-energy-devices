@@ -22,19 +22,32 @@ CREATE TABLE devices (
     online BOOLEAN NOT NULL
 );
 
+CREATE TABLE outbox (
+    id UUID PRIMARY KEY,
+    subject VARCHAR(255) NOT NULL,
+    payload JSONB NOT NULL,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    published_at TIMESTAMPTZ NULL,
+    attempts INTEGER NOT NULL DEFAULT 0
+);
+
+CREATE INDEX idx_outbox_unpublished
+ON outbox (created_at)
+WHERE published_at IS NULL;
+
 INSERT INTO rooms (id, name) VALUES
     (9, 'Living Room'),
     (10, 'Kitchen'),
     (11, 'Bedroom 1');
 INSERT INTO devices (id, external_id, name, room, power_rating, power_draw, is_on, online) VALUES
-    (1,10,'Living Room Light 1',1,5.0,0.0,False,True),
-    (2,20,'Heater',1,2000.0,0.0,False,True),
-    (3,30,'AC',1,1500.0,0.0,False,True),
-    (4,40,'Kitchen Light 1',2,5.0,0.0,False,True),
-    (5,50,'Kitchen Light 1',2,5.0,0.0,False,True),
-    (6,60,'Heater',2,2000.0,0.0,False,True),
-    (7,70,'Refrigerator',2,1000.0,1000.0,True,True),
-    (8,80,'Bedroom Light 1',3,5.0,0.0,False,True);
+    (1,10,'Living Room Light 1',9,5.0,0.0,False,True),
+    (2,20,'Heater',9,2000.0,0.0,False,True),
+    (3,30,'AC',9,1500.0,0.0,False,True),
+    (4,40,'Kitchen Light 1',10,5.0,0.0,False,True),
+    (5,50,'Kitchen Light 1',10,5.0,0.0,False,True),
+    (6,60,'Heater',10,2000.0,0.0,False,True),
+    (7,70,'Refrigerator',10,1000.0,1000.0,True,True),
+    (8,80,'Bedroom Light 1',11,5.0,0.0,False,True);
 
 -- CREATE TABLE restaurants (
 --     id   SERIAL PRIMARY KEY,

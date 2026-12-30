@@ -12,13 +12,22 @@ class SimulatorDeviceClient(DeviceClient):
             timeout=10.0
         )
 
-    async def get_state(self, device: Device) -> dict:
+    async def get_state(self, device: Device) -> Device:
         response = await self.client.get(
-            f"/api/devices/{device.external_id}/state"
+            # f"/api/devices/{device.external_id}/state"
+            f"/api/devices/{device.external_id}"
         )
-
+        
         response.raise_for_status()
-        return response.json()
+        response_json = response.json()
+        state_device = device.copy(
+            is_on = response_json["is_on"],
+            power_draw = response_json["power_draw"],
+            power_rating = response_json["power_rating"],
+            online = response_json["online"],
+        )
+        # return response_json
+        return state_device
 
     async def turn_on(self, device: Device) -> bool:
         response = await self.client.put(
@@ -40,11 +49,14 @@ class SimulatorDeviceClient(DeviceClient):
         await self.client.aclose()
 
 class TestDeviceClient(DeviceClient):
-    def __init__(self):
+    def __init__(self, base_url: str = ""):
         pass
-    async def get_state(self, device: Device) -> dict:
-        return device.__dict__()
+    async def get_state(self, device: Device) -> Device:
+        state_device = device.copy()
+        return state_device
     async def turn_on(self, device: Device) -> bool:
         return True
     async def turn_off(self, device: Device) -> bool:
         return True
+    async def close(self):
+        pass

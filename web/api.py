@@ -11,10 +11,12 @@ from fastapi import APIRouter, HTTPException
 from usecases.errors import DeviceNotFound, DeviceOffline, DeviceException
 from usecases.get_device import GetDevice
 from usecases.list_devices import ListDevices
-from usecases.toggle_device import ToggleDevice
+from usecases.set_online import SetOnline
+from usecases.turn_on_device import TurnOnDevice
+from usecases.turn_off_device import TurnOffDevice
 
 
-def create_router(list_devices: ListDevices, get_device: GetDevice, toggle_device: ToggleDevice, set_online: SetOnline) -> APIRouter:
+def create_router(list_devices: ListDevices, get_device: GetDevice, turn_on_device: TurnOnDevice, turn_off_device: TurnOffDevice, set_online: SetOnline) -> APIRouter:
     router = APIRouter()
 
     @router.get("/health")
@@ -32,10 +34,21 @@ def create_router(list_devices: ListDevices, get_device: GetDevice, toggle_devic
         except DeviceNotFound:
             raise HTTPException(status_code=404, detail=f"Device '{device_id}' not found")
 
-    @router.put("/devices/{device_id}/toggle")
-    async def toggle_on_off(device_id: int):
+    @router.put("/devices/{device_id}/on")
+    async def turn_on(device_id: int):
         try:
-            return asdict(await toggle_device(device_id))
+            return asdict(await turn_on_device(device_id))
+        except DeviceNotFound:
+            raise HTTPException(status_code=404, detail=f"Device '{device_id}' not found")
+        except DeviceOffline:
+            raise HTTPException(status_code=503, detail=f"Device '{device_id}' is unavailable (offline)")
+        except DeviceException:
+            raise HTTPException(status_code=503, detail=f"Device '{device_id}' is unavailable (unknown error)")
+    
+    @router.put("/devices/{device_id}/off")
+    async def turn_off(device_id: int):
+        try:
+            return asdict(await turn_off_device(device_id))
         except DeviceNotFound:
             raise HTTPException(status_code=404, detail=f"Device '{device_id}' not found")
         except DeviceOffline:

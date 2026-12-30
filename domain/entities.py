@@ -4,6 +4,7 @@ This is the innermost layer of the onion. Nothing here knows about FastAPI,
 HTTP or PostgreSQL.
 """
 from dataclasses import dataclass, replace
+from typing import Any, Self
 
 # helper (super-)class: it allows copying with different names
 # (WARNING: this only creates a shallow copy)

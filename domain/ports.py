@@ -19,13 +19,25 @@ class DeviceRepository(ABC):
 
     @abstractmethod
     def save(self, device: Device) -> None:
-        pass
+        ...
+
+    @abstractmethod
+    def save_with_event(self, device: Device, event: dict) -> None:
+        ...
+
+    @abstractmethod
+    def get_unpublished_events(self) -> list[dict]:
+        ...
+    
+    @abstractmethod
+    def mark_event_published(self, event_id) -> None:
+        ...
 
     
 
 class DeviceClient(ABC):
     @abstractmethod
-    async def get_state(self, device: Device) -> dict:
+    async def get_state(self, device: Device) -> Device:
         ...
 
     @abstractmethod
@@ -36,3 +48,10 @@ class DeviceClient(ABC):
     async def turn_off(self, device: Device) -> None:
         ...
 
+
+
+class MeasurementPublisher(ABC):
+
+    @abstractmethod
+    async def publish(self, event: dict) -> None:
+        ...
