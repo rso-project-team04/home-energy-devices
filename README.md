@@ -33,3 +33,12 @@ Za okoljske spremenljivke se lahko uporabi datoteka __.env__, ki ima nastavljene
 | `DATABASE_URL` | povezava na PostgreSQL; tabele morajo biti že ustvarjene | brez: podatki v pomnilniku, izgubijo se ob ponovnem zagonu |
 | `NATS_URL` | povezava na NATS JetStream | brez: storitev dogodkov ne sprejema |
 | `SIM_URL` | povezava na [simulator](https://github.com/rso-project-team04/devices-sim) (simulator mora delovati) | brez: naprav se ne da upravljati ročno (poraba, vklop, izklop) |
+
+V Helm chartu se `SIM_URL` nastavi z vrednostjo `simulator.url`, npr. `--set simulator.url=http://<naslov>:8008`. Naslov mora biti dosegljiv iz gruče.
+
+## Testi
+
+```bash
+pip install -r requirements-dev.txt
+pytest
+```

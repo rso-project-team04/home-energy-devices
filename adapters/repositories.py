@@ -155,16 +155,28 @@ class PostgresDeviceRepository(DeviceRepository):
         self._psycopg = psycopg
         self._dsn = dsn
 
+    @staticmethod
+    def _to_device(row) -> Device:
+        rid, name, roomid, external_id, power, is_on, online, power_draw = row
+        # NUMERIC columns arrive as Decimal, which cannot be written as JSON
+        return Device(
+            id=rid,
+            external_id=int(external_id),
+            name=name,
+            room=roomid,
+            power_rating=float(power),
+            power_draw=float(power_draw),
+            is_on=is_on,
+            online=online,
+        )
+
     def list(self) -> list[Device]:
         with self._psycopg.connect(self._dsn) as conn, conn.cursor() as cur:
             cur.execute(
                 "SELECT id, name, room, external_id, power_rating, is_on, online, power_draw FROM devices ORDER BY id"
             )
             rows = cur.fetchall()
-            return [
-                Device(rid, external_id, name, roomid, power, power_draw, is_on, online)
-                for rid, name, roomid, external_id, power, is_on, online, power_draw in rows
-            ]
+            return [self._to_device(row) for row in rows]
 
     def get(self, device_id: int) -> Device | None:
         with self._psycopg.connect(self._dsn) as conn, conn.cursor() as cur:
@@ -175,10 +187,7 @@ class PostgresDeviceRepository(DeviceRepository):
             row = cur.fetchone()
             if row is None:
                 return None
-            rid, name, roomid, external_id, power, is_on, online, power_draw = row
-            return Device(
-                rid, external_id, name, roomid, power, power_draw, is_on, online
-            )
+            return self._to_device(row)
 
     def save(self, device: Device) -> None:
         if device is not None:

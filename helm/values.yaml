@@ -44,3 +44,8 @@ database:
 # nats (NATS_URL)
 nats:
   url: "nats://nats:4222"
+
+# device simulator (SIM_URL), as reachable from inside the cluster.
+# empty -> commands are accepted, but no real device or simulator is contacted.
+simulator:
+  url: ""

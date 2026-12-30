@@ -29,6 +29,10 @@ spec:
                   key: DATABASE_URL
             - name: NATS_URL
               value: {{ .Values.nats.url | quote }}
+            {{- with .Values.simulator.url }}
+            - name: SIM_URL
+              value: {{ . | quote }}
+            {{- end }}
           readinessProbe:
             httpGet:
               path: /health

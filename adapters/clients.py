@@ -34,7 +34,7 @@ class SimulatorDeviceClient(DeviceClient):
             f"/api/devices/{device.external_id}/on"
         )
 
-        # response.raise_for_status()
+        response.raise_for_status()
         return True
 
     async def turn_off(self, device: Device) -> bool:
@@ -42,7 +42,7 @@ class SimulatorDeviceClient(DeviceClient):
             f"/api/devices/{device.external_id}/off"
         )
 
-        # response.raise_for_status()
+        response.raise_for_status()
         return True
 
     async def close(self):
